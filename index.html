@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Police Station – Visitor Management System</title>
+  <meta name="description" content="Official Visitor Management System for Police Stations. Register visitors, track entries, and export daily reports." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS for Excel Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <div class="logo-icon">🚔</div>
+        <div class="logo-text">
+          <span class="logo-title">Police Station</span>
+          <span class="logo-sub">Visitor Management System</span>
+        </div>
+      </div>
+      <div class="header-clock" id="headerClock">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">--- --, ----</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== NAV TABS ===== -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" id="tab-add" role="tab" aria-selected="true" aria-controls="panel-add" onclick="switchTab('add')">
+      <span class="tab-icon">📋</span> Add Visitor
+    </button>
+    <button class="tab-btn" id="tab-records" role="tab" aria-selected="false" aria-controls="panel-records" onclick="switchTab('records')">
+      <span class="tab-icon">📁</span> View Records
+    </button>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- ===== PANEL: ADD VISITOR ===== -->
+    <section id="panel-add" class="panel active" role="tabpanel" aria-labelledby="tab-add">
+      <div class="section-header">
+        <h1>Register New Visitor</h1>
+        <p>Fill in all fields below to record visitor entry.</p>
+      </div>
+
+      <form id="visitorForm" class="visitor-form" novalidate>
+        <div class="form-grid">
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="visitorName">Full Name <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="visitorName" name="visitorName"
+                placeholder="Enter visitor's full name"
+                autocomplete="off" required maxlength="100" />
+            </div>
+            <div class="field-error" id="err-visitorName"></div>
+          </div>
+
+          <!-- Father's Name -->
+          <div class="form-group">
+            <label for="fatherName">Father's Name <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">👨</span>
+              <input type="text" id="fatherName" name="fatherName"
+                placeholder="Enter father's name"
+                autocomplete="off" required maxlength="100" />
+            </div>
+            <div class="field-error" id="err-fatherName"></div>
+          </div>
+
+          <!-- Mobile Number -->
+          <div class="form-group">
+            <label for="mobileNumber">Mobile Number <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">📱</span>
+              <input type="tel" id="mobileNumber" name="mobileNumber"
+                placeholder="10-digit mobile number"
+                autocomplete="off" required maxlength="10" pattern="\d{10}" />
+            </div>
+            <div class="field-error" id="err-mobileNumber"></div>
+          </div>
+
+          <!-- Occupation -->
+          <div class="form-group">
+            <label for="occupation">Occupation <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">💼</span>
+              <input type="text" id="occupation" name="occupation"
+                placeholder="e.g. Farmer, Teacher, Business"
+                autocomplete="off" required maxlength="100" />
+            </div>
+            <div class="field-error" id="err-occupation"></div>
+          </div>
+
+          <!-- Address -->
+          <div class="form-group form-group--full">
+            <label for="address">Home Address <span class="required">*</span></label>
+            <div class="input-wrap input-wrap--textarea">
+              <span class="input-icon">🏠</span>
+              <textarea id="address" name="address"
+                placeholder="Enter complete home address"
+                required maxlength="300" rows="3"></textarea>
+            </div>
+            <div class="field-error" id="err-address"></div>
+          </div>
+
+          <!-- Reason for Visit -->
+          <div class="form-group form-group--full">
+            <label for="reasonVisit">Reason for Visit <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">📝</span>
+              <select id="reasonVisit" name="reasonVisit" required>
+                <option value="">— Select Reason —</option>
+                <option value="Complaint Filing">Complaint Filing</option>
+                <option value="FIR Registration">FIR Registration</option>
+                <option value="Inquiry / Information">Inquiry / Information</option>
+                <option value="Police Clearance Certificate">Police Clearance Certificate</option>
+                <option value="Meeting an Officer">Meeting an Officer</option>
+                <option value="Bail / Surety">Bail / Surety</option>
+                <option value="Lost &amp; Found">Lost &amp; Found</option>
+                <option value="Witness / Evidence">Witness / Evidence</option>
+                <option value="Other">Other (Specify Below)</option>
+              </select>
+            </div>
+            <div class="field-error" id="err-reasonVisit"></div>
+          </div>
+
+          <!-- Custom reason (shown when Other selected) -->
+          <div class="form-group form-group--full" id="customReasonGroup" style="display:none;">
+            <label for="customReason">Specify Reason</label>
+            <div class="input-wrap">
+              <span class="input-icon">✏️</span>
+              <input type="text" id="customReason" name="customReason"
+                placeholder="Please specify the reason for visit"
+                autocomplete="off" maxlength="200" />
+            </div>
+          </div>
+
+        </div><!-- /form-grid -->
+
+        <!-- Visit info display (auto-filled) -->
+        <div class="visit-info-bar">
+          <div class="visit-info-item">
+            <span class="vi-label">Visit Date</span>
+            <span class="vi-value" id="visitDateDisplay">—</span>
+          </div>
+          <div class="visit-info-item">
+            <span class="vi-label">Visit Time</span>
+            <span class="vi-value" id="visitTimeDisplay">—</span>
+          </div>
+          <div class="visit-info-item">
+            <span class="vi-label">Token No.</span>
+            <span class="vi-value" id="tokenDisplay">—</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="clearBtn" class="btn btn-secondary" onclick="clearForm()">
+            🗑️ Clear Form
+          </button>
+          <button type="submit" id="submitBtn" class="btn btn-primary">
+            ✅ Register Visitor
+          </button>
+        </div>
+      </form>
+
+      <!-- Success Toast -->
+      <div class="toast" id="successToast">
+        <span class="toast-icon">✅</span>
+        <div class="toast-body">
+          <strong>Visitor Registered!</strong>
+          <span id="toastMsg">Entry saved successfully.</span>
+        </div>
+      </div>
+
+    </section><!-- /panel-add -->
+
+    <!-- ===== PANEL: VIEW RECORDS ===== -->
+    <section id="panel-records" class="panel" role="tabpanel" aria-labelledby="tab-records">
+      <div class="section-header">
+        <h1>Visitor Records</h1>
+        <p>Search and view visitor entries by date or name.</p>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="filters-bar">
+        <div class="filter-group">
+          <label for="filterDate">Filter by Date</label>
+          <input type="date" id="filterDate" onchange="loadRecords()" />
+        </div>
+        <div class="filter-group">
+          <label for="searchName">Search by Name / Mobile</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔍</span>
+            <input type="text" id="searchName" placeholder="Type name or mobile..." oninput="loadRecords()" />
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-secondary" onclick="clearFilters()">🔄 Show All</button>
+          <button class="btn btn-success" id="exportBtn" onclick="exportToExcel()">
+            📊 Export to Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card" id="statTotal">
+          <span class="stat-num" id="statTotalNum">0</span>
+          <span class="stat-label">Total Visitors</span>
+        </div>
+        <div class="stat-card" id="statToday">
+          <span class="stat-num" id="statTodayNum">0</span>
+          <span class="stat-label">Today's Visitors</span>
+        </div>
+        <div class="stat-card" id="statFiltered">
+          <span class="stat-num" id="statFilteredNum">0</span>
+          <span class="stat-label">Filtered Results</span>
+        </div>
+      </div>
+
+      <!-- Records Table -->
+      <div class="table-wrapper">
+        <table class="records-table" id="recordsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Token</th>
+              <th>Visitor Name</th>
+              <th>Father's Name</th>
+              <th>Mobile</th>
+              <th>Occupation</th>
+              <th>Address</th>
+              <th>Reason</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+        <div class="no-records" id="noRecords" style="display:none;">
+          <div class="no-records-icon">📂</div>
+          <p>No visitor records found for the selected filter.</p>
+        </div>
+      </div>
+
+    </section><!-- /panel-records -->
+
+  </main>
+
+  <!-- ===== DELETE CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="deleteModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-icon">🗑️</div>
+      <h2>Delete Record?</h2>
+      <p>This action cannot be undone. Are you sure you want to delete this visitor record?</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VIEW DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="viewModal" style="display:none;">
+    <div class="modal modal--wide">
+      <div class="modal-close" onclick="closeViewModal()" title="Close">✕</div>
+      <div class="modal-icon">👤</div>
+      <h2 id="viewModalName">Visitor Details</h2>
+      <div class="detail-grid" id="viewModalContent"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Police Station Visitor Management System &nbsp;|&nbsp; All data stored locally &nbsp;|&nbsp; <span id="footerYear"></span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
